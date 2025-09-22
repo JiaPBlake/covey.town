@@ -15,22 +15,25 @@ import Game from './Game';
  * @see https://en.wikipedia.org/wiki/Tic-tac-toe
  */
 export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMove> {
+  public turn: 'X' | 'O' | undefined; // J added: For the sake of QuantumTTT, at the helpful suggestion of discord user Ethan V in the 490 server
+
   public constructor() {
     super({
       moves: [],
       status: 'WAITING_TO_START',
     });
+    this.turn = undefined; // J added: Set the turn to be undefined when the game is not in progress
   }
 
   private get _board() {
-    const { moves } = this.state;
+    const { moves } = this.state; // Make a constant variable to hold the list of moves (which will be present in the Game's "state" at all times)
     const board = [
       ['', '', ''],
       ['', '', ''],
       ['', '', ''],
     ];
     for (const move of moves) {
-      board[move.row][move.col] = move.gamePiece;
+      board[move.row][move.col] = move.gamePiece; // Iterate through the moves, and populate the spot, according to said move's Row & Col  with the move's gamePiece (letter)
     }
     return board;
   }
@@ -86,30 +89,43 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
   }
 
   private _validateMove(move: TicTacToeMove) {
-    // A move is valid if the space is empty
+    // A move is valid if the space is empty  J note: this also accounts for if the opposite player is occupying the space
     for (const m of this.state.moves) {
       if (m.col === move.col && m.row === move.row) {
         throw new InvalidParametersError(BOARD_POSITION_NOT_EMPTY_MESSAGE);
       }
     }
 
-    // A move is only valid if it is the player's turn
-    if (move.gamePiece === 'X' && this.state.moves.length % 2 === 1) {
-      throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
-    } else if (move.gamePiece === 'O' && this.state.moves.length % 2 === 0) {
-      throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
-    }
     // A move is valid only if game is in progress
     if (this.state.status !== 'IN_PROGRESS') {
       throw new InvalidParametersError(GAME_NOT_IN_PROGRESS_MESSAGE);
+    }
+
+    // // A move is only valid if it is the player's turn
+    // if (move.gamePiece === 'X' && this.state.moves.length % 2 === 1) {
+    //   throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
+    // } else if (move.gamePiece === 'O' && this.state.moves.length % 2 === 0) {
+    //   throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
+    // }
+
+    // J change: Again, at the lovely & incredibly helpful suggestion of discord user Ethan V in the 490 server:
+    if (move.gamePiece !== this.turn) {
+      throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
     }
   }
 
   private _applyMove(move: TicTacToeMove): void {
     this.state = {
-      ...this.state,
-      moves: [...this.state.moves, move],
+      ...this.state, // To maintain everything else from the previous state
+      moves: [...this.state.moves, move], // Ohh, nono. Yeah I getchu. update moves array to be: EVERYTHING it alr had + new "move"
     };
+    // J note: Once the move is applied. I should update the turn order
+    if (this.turn === 'X') {
+      this.turn = 'O';
+    } else if (this.turn === 'O') {
+      this.turn = 'X';
+    }
+
     this._checkForGameEnding();
   }
 
@@ -168,6 +184,7 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
         ...this.state,
         x: player.id,
       };
+      this.turn = undefined; // J added: Set the turn to be undefined when the game is not in progress
     } else if (!this.state.o) {
       this.state = {
         ...this.state,
@@ -181,6 +198,7 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
         ...this.state,
         status: 'IN_PROGRESS',
       };
+      this.turn = 'X'; // Set the turn as soon as the game starts
     }
   }
 
@@ -205,6 +223,7 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
         moves: [],
         status: 'WAITING_TO_START',
       };
+      this.turn = undefined; // J added: Set the turn to be undefined when the game is not in progress
       return;
     }
     if (this.state.x === player.id) {
@@ -220,5 +239,6 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
         winner: this.state.x,
       };
     }
+    this.turn = undefined; // J added: Set the turn to be undefined when the game is not in progress
   }
 }

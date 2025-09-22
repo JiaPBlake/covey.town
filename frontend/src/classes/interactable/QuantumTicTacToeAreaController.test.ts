@@ -388,6 +388,7 @@ describe('QuantumTicTacToeAreaController', () => {
         controller.updateFrom(newModel, otherPlayers.concat(ourPlayer));
         const boards = controller.boards;
         expect(boards.A[0][0]).toBe('X'); // Our move, always visible
+        expect(model.game.state.publiclyVisible.B[1][1]).toBe(true);
         expect(boards.B[1][1]).toBe('O'); // Opponent move, public
         expect(boards.C[2][2]).toBe('X'); // Our move, always visible
         expect(boards.C[0][0]).toBeUndefined(); // Opponent move, not public

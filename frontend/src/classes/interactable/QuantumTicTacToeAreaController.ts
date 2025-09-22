@@ -91,7 +91,7 @@ export default class QuantumTicTacToeAreaController extends GameAreaController<
   get whoseTurn(): PlayerController | undefined {
     if (this.status !== 'IN_PROGRESS') {
       return undefined;
-    }
+    } // J note: WAIT nono this should work. Because a QUANTUM game's .moveCount --- ..wait this is a different variable entirely
     if (this.moveCount % 2 === 0) {
       return this.x;
     }
@@ -99,7 +99,7 @@ export default class QuantumTicTacToeAreaController extends GameAreaController<
   }
 
   get isOurTurn(): boolean {
-    return this.whoseTurn?.id === this._townController.ourPlayer.id;
+    return this.whoseTurn?.id === this._townController.ourPlayer.id; // J note: If whoseTurn's ID (assuming we have one that's not undefined) matches our player's ID: a.k.a it's that player's turn
   }
 
   get isPlayer(): boolean {
@@ -123,9 +123,86 @@ export default class QuantumTicTacToeAreaController extends GameAreaController<
     return this.status !== 'OVER' && this.status !== 'WAITING_TO_START';
   }
 
+  /**   Comment Block copy/pasted from TicTacToe Area Controller.ts  so I don't have to keep going back and forth
+   * Updates the internal state of this TicTacToeAreaController to match the new model.
+   *
+   * Calls super._updateFrom, which updates the occupants of this game area and
+   * other common properties (including this._model).
+   *
+   * If the board has changed, emits a 'boardChanged' event with the new board. If the board has not changed,
+   *  does not emit the event.
+   *
+   * If the turn has changed, emits a 'turnChanged' event with true if it is our turn, and false otherwise.
+   * If the turn has not changed, does not emit the event.
+   */
   protected _updateFrom(newModel: GameArea<QuantumTicTacToeGameState>): void {
+    // Is it our turn currently?
+    const wasOurTurn = this.whoseTurn?.id === this._townController.ourPlayer.id;
+    // Find out, 'cause we're about to update the game state:
+    // This line was given (at the very top):
     super._updateFrom(newModel);
     // TODO: implement the rest of this
+
+    // newState bc it's the new state of the game after,, inputs and whatever else methinks
+    const newState = newModel.game;
+    if (newState) {
+      // The point of this block in TTT  is to make a new, fresh board, and POPULATE IT with the moves
+      // -- Just previously updated ! hence why we needed to read the newState --
+      // FROM the newState.state.moves  array
+
+      //  So.. LITERALLY just copy the above code for instantiating the private variable when creating the new one:
+      const newBoards: { A: TicTacToeCell[][]; B: TicTacToeCell[][]; C: TicTacToeCell[][] } = {
+        A: [
+          [undefined, undefined, undefined],
+          [undefined, undefined, undefined],
+          [undefined, undefined, undefined],
+        ],
+        B: [
+          [undefined, undefined, undefined],
+          [undefined, undefined, undefined],
+          [undefined, undefined, undefined],
+        ],
+        C: [
+          [undefined, undefined, undefined],
+          [undefined, undefined, undefined],
+          [undefined, undefined, undefined],
+        ],
+      };
+      // iterate through the Game's moves array, and for every move in there, populate the proper board in newBoards
+      // But!! Keep in mind that this is responsible for all the.. showing of boards. SO!
+      //   just because a move is in the internal moveList doesn't mean we should add it to the _boards state.
+      for (const m of newState.state.moves) {
+        // IF the move is in a publiclyVisible spot, definitely add it
+        if (m.board === 'B' && newState.state.publiclyVisible.B[m.row][m.col] === true) {
+          newBoards.B[m.row][m.col] = m.gamePiece;
+        } else {
+          // If the move is X, AND our player is playing X, go ahead and add it
+          // or, if the move is O AND our player is playing O, go ahead and show it
+          if (
+            (this.x?.id === this._townController.ourPlayer.id && m.gamePiece === 'X') ||
+            (this.o?.id === this._townController.ourPlayer.id && m.gamePiece === 'O')
+          ) {
+            if (m.board === 'A') {
+              newBoards.A[m.row][m.col] = m.gamePiece;
+            } else if (m.board === 'B') {
+              newBoards.B[m.row][m.col] = m.gamePiece;
+            } else {
+              newBoards.C[m.row][m.col] = m.gamePiece;
+            }
+          }
+        }
+      }
+
+      // if the boards are not equal, set THIS _boards to it
+      if (!_.isEqual(newBoards, this._boards)) {
+        this._boards.A = newBoards.A;
+        this.emit('boardChanged', this._boards);
+      }
+    }
+
+    // Oh. okay wait this funciton isn't that bad. It's legit just: "Did the board change?" & "Did the turn change?"
+    const isOurTurn = this.whoseTurn?.id === this._townController.ourPlayer.id;
+    if (wasOurTurn != isOurTurn) this.emit('turnChanged', isOurTurn);
   }
 
   public async makeMove(
