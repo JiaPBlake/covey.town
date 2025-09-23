@@ -1,0 +1,88 @@
+Tests passed!  (Run 1)
+
+Scores based on our tests:
+ - QuantumTicTacToeGame: constructor: 1 / 1
+ - QuantumTicTacToeGame: join: 4 / 4
+ - QuantumTicTacToeGame: leave: 4 / 4
+ - QuantumTicTacToeGame: applyMove: 8 / 22
+ - QuantumTicTacToeGameArea: handleCommand: 12 / 12
+ - QuantumTicTacToeController: _updateFrom: 12 / 20
+
+Mutation testing score (for your tests on QuantumTicTacToeGame):
+ - One or more of your tests failed when run against our reference solution, so mutation testing was not performed.
+
+Deducted 10 points because the Quantum TicTacToe integration test failed.
+
+All failing tests:
+● QuantumTicTacToeGame › applyMove › should throw an error if a player tries to play on their own piece
+● QuantumTicTacToeGame › applyMove › should handle a collision by losing the second players turn
+● QuantumTicTacToeGame › applyMove › scoring and game end › should award a point when a player gets three-in-a-row (O version)
+● QuantumTicTacToeGame › applyMove › scoring and game end › should not allow moves on a board that has been won
+● QuantumTicTacToeGame › applyMove › scoring and game end › should not award points for the same board twice
+● QuantumTicTacToeGame › applyMove › scoring and game end › should not end the game if only one board is over
+● QuantumTicTacToeGame › a full game from start to finish › should correctly handle a full game, including collisions, scoring, and a final winner
+● QuantumTicTacToeAreaController › _updateFrom › if the game is in progress › should only show opponent moves on publicly visible squares
+● QuantumTicTacToeAreaController › _updateFrom › if the game is in progress › should show the original move on a square that becomes publicly visible due to a collision
+
+Tests passed! (Run 2) --  38.0 / 90
+
+Scores based on our tests:
+ - QuantumTicTacToeGame: constructor: 1 / 1
+ - QuantumTicTacToeGame: join: 4 / 4
+ - QuantumTicTacToeGame: leave: 4 / 4
+ - QuantumTicTacToeGame: applyMove: 11 / 22
+ - QuantumTicTacToeGameArea: handleCommand: 12 / 12
+ - QuantumTicTacToeController: _updateFrom: 16 / 20
+
+Mutation testing score (for your tests on QuantumTicTacToeGame):
+ - One or more of your tests failed when run against our reference solution, so mutation testing was not performed.
+
+Deducted 10 points because the Quantum TicTacToe integration test failed.
+
+All failing tests:
+--- QuantumTicTacToeGame › applyMove › should throw an error if a player tries to play on their own piece
+● QuantumTicTacToeGame › applyMove › scoring and game end › should award a point when a player gets three-in-a-row (O version)
+● QuantumTicTacToeGame › applyMove › scoring and game end › should not allow moves on a board that has been won
+● QuantumTicTacToeGame › applyMove › scoring and game end › should not award points for the same board twice
+● QuantumTicTacToeGame › applyMove › scoring and game end › should not end the game if only one board is over
+● QuantumTicTacToeGame › a full game from start to finish › should correctly handle a full game, including collisions, scoring, and a final winner
+● QuantumTicTacToeAreaController › _updateFrom › if the game is in progress › should only show opponent moves on publicly visible squares
+
+Tests passed! (Run 3) -- 46.0 / 90
+
+Scores based on our tests:
+ - QuantumTicTacToeGame: constructor: 1 / 1
+ - QuantumTicTacToeGame: join: 4 / 4
+ - QuantumTicTacToeGame: leave: 4 / 4
+ - QuantumTicTacToeGame: applyMove: 15 / 22
+ - QuantumTicTacToeGameArea: handleCommand: 12 / 12
+ - QuantumTicTacToeController: _updateFrom: 20 / 20
+
+Mutation testing score (for your tests on QuantumTicTacToeGame):
+ - One or more of your tests failed when run against our reference solution, so mutation testing was not performed.
+
+Deducted 10 points because the Quantum TicTacToe integration test failed.
+
+All failing tests:
+--- QuantumTicTacToeGame › applyMove › should handle a collision by losing the second players turn
+● QuantumTicTacToeGame › applyMove › publicly visible squares › should make a square publicly visible on collision
+● QuantumTicTacToeGame › applyMove › scoring and game end › should not award points for the same board twice
+● QuantumTicTacToeGame › a full game from start to finish › should correctly handle a full game, including collisions, scoring, and a final winner
+
+
+Tests passed! (Run 4) -- 63.0 / 90   1st ever submission was like 7:30 24 hours ago.  So this is only the 3/5 in the 24 hour time limit
+
+Scores based on our tests:
+ - QuantumTicTacToeGame: constructor: 1 / 1
+ - QuantumTicTacToeGame: join: 4 / 4
+ - QuantumTicTacToeGame: leave: 4 / 4
+ - QuantumTicTacToeGame: applyMove: 22 / 22
+ - QuantumTicTacToeGameArea: handleCommand: 12 / 12
+ - QuantumTicTacToeController: _updateFrom: 20 / 20
+
+Mutation testing score (for your tests on QuantumTicTacToeGame):
+ - One or more of your tests failed when run against our reference solution, so mutation testing was not performed.
+
+All failing tests:
+ \n
+

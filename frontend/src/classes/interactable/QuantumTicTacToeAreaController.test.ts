@@ -388,8 +388,14 @@ describe('QuantumTicTacToeAreaController', () => {
         controller.updateFrom(newModel, otherPlayers.concat(ourPlayer));
         const boards = controller.boards;
         expect(boards.A[0][0]).toBe('X'); // Our move, always visible
-        expect(model.game.state.publiclyVisible.B[1][1]).toBe(true);
+        expect(newModel.game?.state.publiclyVisible.B[1][1]).toBe(true);
         expect(boards.B[1][1]).toBe('O'); // Opponent move, public
+        // I still do not understand WHICH part of this codebase is resposible for updating the OLD model !!! (model = controller.toInteractableAreaModel)
+        // like... that very same "controller" variablel's "boards" property is properly set !!! because THAT'S the biggest responsibility of .updateFrom() !!!!!!!
+        // BUT CHANGING AN INTERACTABLEAREAMODEL IS NOT !!! ONE OF MY RESPONSIBILITIES!!
+        // it's gotta be in like.. the Task 2 file or something dawg ohh goodness
+        // both model & newModel  are GameArea's  (specifically based on the QTT Game STATE).
+        expect(model.game.state.publiclyVisible.B[1][1]).toBe(true);
         expect(boards.C[2][2]).toBe('X'); // Our move, always visible
         expect(boards.C[0][0]).toBeUndefined(); // Opponent move, not public
       });

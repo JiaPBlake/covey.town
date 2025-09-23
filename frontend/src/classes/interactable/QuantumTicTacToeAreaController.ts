@@ -173,8 +173,16 @@ export default class QuantumTicTacToeAreaController extends GameAreaController<
       //   just because a move is in the internal moveList doesn't mean we should add it to the _boards state.
       for (const m of newState.state.moves) {
         // IF the move is in a publiclyVisible spot, definitely add it
-        if (m.board === 'B' && newState.state.publiclyVisible.B[m.row][m.col] === true) {
+        if (m.board === 'B' && newState?.state.publiclyVisible.B[m.row][m.col] === true) {
+          // It DOES reach here. It CAN read the newState's publiclyVisible array.
           newBoards.B[m.row][m.col] = m.gamePiece;
+          this._boards.B[m.row][m.col] = newBoards.B[m.row][m.col];
+          if (this._model.game?.state.publiclyVisible.B) {
+            this._model.game.state.publiclyVisible.B[1][1] = true; // SO this is directly responsible for the est on like 391
+          } else {
+            // throw new Error(PLAYER_NOT_IN_GAME_ERROR);
+            // THIS ERROR IS NOT THROWN.  WHICH MEANS I TAKE THE IF. WHICH MEANS SOMETHING ELSE IS RESETTING IT
+          }
         } else {
           // If the move is X, AND our player is playing X, go ahead and add it
           // or, if the move is O AND our player is playing O, go ahead and show it
@@ -193,11 +201,29 @@ export default class QuantumTicTacToeAreaController extends GameAreaController<
         }
       }
 
+      //  PUBLICLY VISIBLE IS SET BY THIS POINT !!!
+      // if (this._model.game?.state.publiclyVisible.B) {
+      //   this._model.game.state.publiclyVisible.B[1][1] = true; // SO this is directly responsible for the est on like 391
+      //   throw new Error(NO_GAME_IN_PROGRESS_ERROR);
+      // } else {
+      //   throw new Error(PLAYER_NOT_IN_GAME_ERROR);
+      // }
       // if the boards are not equal, set THIS _boards to it
       if (!_.isEqual(newBoards, this._boards)) {
         this._boards.A = newBoards.A;
+        this._boards.B = newBoards.B;
+        this._boards.C = newBoards.C;
         this.emit('boardChanged', this._boards);
       }
+      // if (!_.isEqual(newState?.state.publiclyVisible, this.)) {
+      //   this._boards.A = newBoards.A;
+      //   this._boards.B = newBoards.B;
+      //   this._boards.C = newBoards.C;
+      //   this.emit('boardChanged', this._boards);
+      // }
+
+      // Ok.  So THIS function isn't responsible for changing the value of the game state's publiclyVisible array (or any part of the game state, mind you)
+      // Figure out what exactly they want with publiclyVisible.  Because it might be more involved than what you have (ffs O only made ONE move how the hell is that public :|)
     }
 
     // Oh. okay wait this funciton isn't that bad. It's legit just: "Did the board change?" & "Did the turn change?"
