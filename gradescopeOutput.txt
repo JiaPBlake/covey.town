@@ -84,5 +84,23 @@ Mutation testing score (for your tests on QuantumTicTacToeGame):
  - One or more of your tests failed when run against our reference solution, so mutation testing was not performed.
 
 All failing tests:
- \n
+ (none)
+
+
+Tests passed!  (Run 5) -- 63.0 / 90 (really, it's 4/5)
+
+Scores based on our tests:
+ - QuantumTicTacToeGame: constructor: 1 / 1
+ - QuantumTicTacToeGame: join: 4 / 4
+ - QuantumTicTacToeGame: leave: 4 / 4
+ - QuantumTicTacToeGame: applyMove: 22 / 22
+ - QuantumTicTacToeGameArea: handleCommand: 12 / 12
+ - QuantumTicTacToeController: _updateFrom: 20 / 20
+
+Mutation testing score (for your tests on QuantumTicTacToeGame):
+ - One or more of your tests failed when run against our reference solution, so mutation testing was not performed.
+
+All failing tests:
+
+
 

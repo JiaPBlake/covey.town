@@ -226,6 +226,11 @@ export default class QuantumTicTacToeGame extends Game<
       throw new InvalidParametersError(GAME_NOT_IN_PROGRESS_MESSAGE);
     }
 
+    // J note: this might be doing too much.. LMAO // J extra:
+    if (!move.playerID || (move.playerID !== this.state.x && move.playerID !== this.state.o)) {
+      throw new InvalidParametersError(INVALID_MOVE_MESSAGE);
+    }
+
     // Also have to check whether the sub-Board is still in play. TTT's Validate should take care of this
     //  update. TTT's Validate should NOT be responsible for this. Be specific and take care of it here lol.
     if (this._games[move.move.board].state.status !== 'IN_PROGRESS') {
