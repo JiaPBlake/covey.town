@@ -112,6 +112,8 @@ export default class TicTacToeGame extends Game<TicTacToeGameState, TicTacToeMov
     if (move.gamePiece !== this.turn) {
       throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
     }
+    // Especially!!! Because. Thinking about it in the simplest way possible.. If X places on A, and O collides, X gets to move immediately after
+    // And O's collided move, most DEFINITELY should not be part of board A's moveList....
   }
 
   private _applyMove(move: TicTacToeMove): void {

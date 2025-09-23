@@ -167,15 +167,6 @@ describe('QuantumTicTacToeGame', () => {
 
     // J test added:
     describe('[T2.1] when the game is not in progress ', () => {
-      // This... highkey might be unnecessary but hey! I'm in a mood. Gotta cover all my bases // J extra:
-      test('should throw an error if a move is attempted with 0 players, or the wrong player', () => {
-        const player3 = createPlayerForTesting();
-        expect(() => makeMove(player1, 'A', 0, 0)).toThrowError(GAME_NOT_IN_PROGRESS_MESSAGE);
-        game.join(player1);
-        expect(() => makeMove(player2, 'A', 0, 0)).toThrowError(GAME_NOT_IN_PROGRESS_MESSAGE);
-        game.join(player2);
-        expect(() => makeMove(player3, 'A', 0, 0)).toThrowError(INVALID_MOVE_MESSAGE);
-      });
       it('should throw an error if a move is attempted', () => {
         game.join(player1);
         expect(() => makeMove(player1, 'A', 0, 0)).toThrowError(GAME_NOT_IN_PROGRESS_MESSAGE);
@@ -268,6 +259,18 @@ describe('QuantumTicTacToeGame', () => {
               board: 'A',
             },
           });
+          game.applyMove({
+            gameID: game.id,
+            playerID: player2.id,
+            move: {
+              row,
+              col,
+              gamePiece: 'O',
+              board: 'B',
+            },
+          });
+          // I so highkey think THIS test might have been the one failing the mutant threshold,,
+          // Because, as soon as I implemented the ability to collide on Tied Boards, I realized that I was accidentally making X move twice in a row
           expect(() =>
             game.applyMove({
               gameID: game.id,
@@ -717,7 +720,7 @@ describe('QuantumTicTacToeGame', () => {
         expect(game.state.xScore).toBe(1); // but the score should not have changed
       });
 
-      // AAAAAAA JUST MOVED THIS
+      // Note:  These tests have not been submitted. And thus, I don't know if they're cleared by the test solution's standards
       describe('when superposition (collision) occurs', () => {
         it('should handle a collision by losing the second players turn', () => {
           expect(game.state.moves).toHaveLength(0);

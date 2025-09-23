@@ -9,7 +9,7 @@ import InvalidParametersError, { // J added. This game is supposed to throw erro
   GAME_FULL_MESSAGE,
   GAME_NOT_IN_PROGRESS_MESSAGE,
   BOARD_POSITION_NOT_EMPTY_MESSAGE,
-  // MOVE_NOT_YOUR_TURN_MESSAGE,
+  MOVE_NOT_YOUR_TURN_MESSAGE,
   PLAYER_ALREADY_IN_GAME_MESSAGE,
   PLAYER_NOT_IN_GAME_MESSAGE,
 } from '../../lib/InvalidParametersError';
@@ -221,26 +221,22 @@ export default class QuantumTicTacToeGame extends Game<
    * @see TicTacToeGame#_validateMove
    */
   private _validateMove(move: GameMove<QuantumTicTacToeMove>): void {
-    // TTT: A move is valid only if THE QUANTUM game is in progress
+    // A move is valid only if THE QUANTUM game is in progress
     if (this.state.status !== 'IN_PROGRESS') {
       throw new InvalidParametersError(GAME_NOT_IN_PROGRESS_MESSAGE);
     }
 
-    // J note: this might be doing too much.. LMAO // J extra:
-    if (!move.playerID || (move.playerID !== this.state.x && move.playerID !== this.state.o)) {
-      throw new InvalidParametersError(INVALID_MOVE_MESSAGE);
-    }
-
     // Also have to check whether the sub-Board is still in play. TTT's Validate should take care of this
     //  update. TTT's Validate should NOT be responsible for this. Be specific and take care of it here lol.
-    if (this._games[move.move.board].state.status !== 'IN_PROGRESS') {
+    // !!! NOTE:  apparently... if a board was a tie, players should still be able to collide on said board, and reveal public squares
+    if (
+      this._games[move.move.board].state.status !== 'IN_PROGRESS' &&
+      this._games[move.move.board].state.winner !== undefined
+    ) {
       throw new InvalidParametersError(INVALID_MOVE_MESSAGE); // 'test: should not allow moves on a board that has been won'
     }
 
-    this._lostTurn = false;
-
-    // Really it'd be best if I could remove this, and only deal with turns when needed (in TTT's Validate) // A move is only valid if it is the player's turn.
-    /*
+    // A move is only valid if it's your turn
     if (move.move.gamePiece === 'X' && this.state.moves.length % 2 === 1) {
       // playerTurn = 0;
       throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
@@ -248,7 +244,8 @@ export default class QuantumTicTacToeGame extends Game<
       // playerTurn = 1;
       throw new InvalidParametersError(MOVE_NOT_YOUR_TURN_MESSAGE);
     }
-    */
+
+    this._lostTurn = false;
 
     // A move is valid [ON A PLAYER'S OWN PRIVATE BOARD] if the space is empty.
     // So I do HAVE to iterate through all the moves made in this entire Quantum game:
@@ -267,14 +264,14 @@ export default class QuantumTicTacToeGame extends Game<
 
           // Let the original piece/letter become visible.
           if (move.move.board === 'A') {
-            this.state.publiclyVisible.A[m.row][m.col] = true;
+            this.state.publiclyVisible.A[m.row][m.col] = true; // I could use the shortcut syntax... but I'm tryna get this damn mutation testing working at ALL so. no dice, no time, cba rn
           } else if (move.move.board === 'B') {
             this.state.publiclyVisible.B[m.row][m.col] = true;
           } else {
             this.state.publiclyVisible.C[m.row][m.col] = true;
           }
 
-          // Since the game pieces AREN'T matching, that player has lost their turn. ~~Throw the proper error~~
+          // Since the game pieces AREN'T matching, that player has lost their turn. BUT DO NOTTT THROW AN ERROR
           this._lostTurn = true;
           // throw new InvalidParametersError(INVALID_MOVE_MESSAGE); // wait- I don't throw an error here actually. GOD this is confusing. I was thinking that the whole damn time ! And then 'play on their own piece' tripped me up
         } else {
@@ -304,7 +301,7 @@ export default class QuantumTicTacToeGame extends Game<
   // J Finishing: Honestly this should be good. Validate really only does 1 thing in QTTT and it's being the Monitor
   public applyMove(move: GameMove<QuantumTicTacToeMove>): void {
     // This used to be further down... But the J change in thought means I have to move it up here
-    // TTTGame's version made a new variable, but.. I dont' need that
+    // TTTGame's version made a new variable, but.. I don't need that
     // If the player making the move is Player X (as saved in the gamestate). Set the gamePiece
     if (move.playerID === this.state.x) {
       // J bug fix:  the 'should award a point (O - DIAG \ )' bug is fixed here.
@@ -319,7 +316,7 @@ export default class QuantumTicTacToeGame extends Game<
     if (this._lostTurn === true) {
       // If the opponent lost their turn, increment the moveCount so that the turn order is maintained. But do NOT apply the move anywhere
 
-      // J change in thought incoming:  Add the move to the state.movse[] array HERE.  So that I don't have to Apply the move IN TTT (Which is much simpler, and only concerns the 1 board)
+      // J change in thought incoming:  Add the move to the state.moves[] array HERE.  So that I don't have to Apply the move IN TTT (Which is much simpler, and only concerns the 1 board)
       const cleanNullMove: QuantumTicTacToeMove = {
         gamePiece: move.move.gamePiece,
         col: move.move.col,
@@ -328,7 +325,7 @@ export default class QuantumTicTacToeGame extends Game<
       };
       this.state = {
         ...this.state, // To maintain everything else from the previous state
-        moves: [...this.state.moves, cleanNullMove], // Ohh, nono. Yeah I getchu. update moves array to be: EVERYTHING it alr had + new "move"
+        moves: [...this.state.moves, cleanNullMove],
       };
 
       // J change in thought: I WILL STILL, HOWEVER use _moveCount for the handling of subGames turns.. Because I don't wanna have to reach into THEIR moves[] array.. that's just too much work dawg
@@ -394,13 +391,12 @@ export default class QuantumTicTacToeGame extends Game<
       // J bug fix -- Scoring boards: TTT's applyMove() function calls checkWins, which in turn prematurely turns that game into 'OVER'
 
       // oooooooooooooooooo wait but this same block is also keeping me from 'should not award points for the same board twice'
+      // should be fixed with the use of my private variables
 
       if (game.state.status === 'OVER') {
         // If the game was declared over, reset it just so that I can use THIS checkForWins() function to score things properly
         game.state.status = 'IN_PROGRESS';
       }
-
-      // ==================================================
 
       this._checkForWins();
       this._checkForGameEnding();
@@ -541,7 +537,7 @@ export default class QuantumTicTacToeGame extends Game<
    * This happens when all squares on all boards are either occupied or part of a won board.
    */
   private _checkForGameEnding(): void {
-    // TODO: implement me
+    // This shuold be done.
 
     // Object destructuring (and renaming):
     const { A: gameA, B: gameB, C: gameC } = this._games; // copied from my _checkForWins function
