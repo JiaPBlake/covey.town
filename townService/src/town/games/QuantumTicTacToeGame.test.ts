@@ -165,7 +165,6 @@ describe('QuantumTicTacToeGame', () => {
       game.applyMove(move);
     };
 
-    // J test added:
     describe('[T2.1] when the game is not in progress ', () => {
       it('should throw an error if a move is attempted', () => {
         game.join(player1);
@@ -173,15 +172,27 @@ describe('QuantumTicTacToeGame', () => {
       });
     });
 
-    // J test added:
     describe('[T2.2] when the game is in progress', () => {
       beforeEach(() => {
         game.join(player1); // This line and the next were part of the test suite given to us
         game.join(player2);
         expect(game.state.status).toEqual('IN_PROGRESS');
+        expect(game.state.publiclyVisible.A).toStrictEqual([
+          [false, false, false],
+          [false, false, false],
+          [false, false, false],
+        ]);
+        expect(game.state.publiclyVisible.B).toStrictEqual([
+          [false, false, false],
+          [false, false, false],
+          [false, false, false],
+        ]);
+        expect(game.state.publiclyVisible.C).toStrictEqual([
+          [false, false, false],
+          [false, false, false],
+          [false, false, false],
+        ]);
       });
-
-      // J test added:  [T2.2.0]
       it('should begin with an empty move array', () => {
         expect(game.state.moves.length).toBe(0);
       });
@@ -190,7 +201,7 @@ describe('QuantumTicTacToeGame', () => {
       // The Publicly visible boards should all be false,, but I highkey don't wanna write code to test that :sob:
       //
 
-      // T[2.2.1] -- Whose piece? Based on turn
+      // Whose piece? Based on turn
       // J note:  What this means is that regardless of the letter entered as the gamePiece.. if Player 1 moves on their turn, it SHOULD be set to an 'X'
       it('should rely on the player ID to determine whose turn it is', () => {
         // Not making use of the makeMove function, because the point of this test is: Feeding in mismatching Player & gamePiece
@@ -306,136 +317,8 @@ describe('QuantumTicTacToeGame', () => {
           makeMove(player1, 'A', 1, 1);
         });
 
-        // -----------------------------------
-        // Because the code wants us to throw an error, this section of tests I made is not applicable. (lowkey didn't wrap my head around how errors worked. And so I thought the POINT was to not throw one when O lands on top of X, but I was mistaken)
-
-        // T[2.3.1] --- Superposition
-        // J note: QUANTUM DIFFERENCE.  Because this is quantum TTT. If player2 makes a move on, SPECIFICALLY a Player 1 occupied space...
-        // It should NOT THROW AN ERROR. It should show the piece on the publically visible board
-        /*
-      it('should NOT throw an error if Player2 makes a move on a Player1 taken space', () => {
-        const row = 0;
-        const col = 0;
-        game.applyMove({
-          gameID: game.id,
-          playerID: player1.id,
-          move: {
-            row,
-            col,
-            gamePiece: 'X',
-            board: 'A',
-          },
-        });
-        expect(() =>
-          game.applyMove({
-            gameID: game.id,
-            playerID: player2.id,
-            move: {
-              row,
-              col,
-              gamePiece: 'O',
-              board: 'A',
-            },
-          }),
-        ).not.toThrowError(BOARD_POSITION_NOT_EMPTY_MESSAGE);
-        // instead of throwing the error, the spot on the Public Board should be Visible (true)
-        expect(game.state.publiclyVisible.A[row][col]).toBe(true);
-      });
-      // T[2.3.2] --- Superposition maintaining turn order / state.moves array
-      // J note: QUANTUM DIFFERENCE: Here, by "invalid move", it means overlapping. But that's not how it works in Quantum. It SHOULD change whose turn it is
-      // it('should change turn, but not add the move when an invalid move is made', () => {
-      //   // X valid
-      //   game.applyMove({
-      //     gameID: game.id,
-      //     playerID: player1.id,
-      //     move: {
-      //       row: 1,
-      //       col: 1,
-      //       gamePiece: 'X',
-      //       board: 'A',
-      //     },
-      //   });
-      //   expect(game.state.moves).toHaveLength(1);
-      //   // O invalid (super-pos). So no error. but state.moves.length === 1
-      //   expect(() => {
-      //     game.applyMove({
-      //       gameID: game.id,
-      //       playerID: player2.id,
-      //       move: {
-      //         row: 1,
-      //         col: 1,
-      //         gamePiece: 'O',
-      //         board: 'A',
-      //       },
-      //     });
-      //   }).not.toThrowError(BOARD_POSITION_NOT_EMPTY_MESSAGE);
-      //   expect(game.state.publiclyVisible.A[1][1]).toBe(true);
-      //   expect(game.state.moves).toHaveLength(1);
-
-      //   // X valid... state.moves.length SHOULD BE 2 !!!!!
-      //   // J bug fix: It's because I didn't *properly* reset this._lostTurn. The reset line was inside of an IF conditional that wasn't triggering
-      //   game.applyMove({
-      //     gameID: game.id,
-      //     playerID: player1.id,
-      //     move: {
-      //       row: 1,
-      //       col: 2,
-      //       gamePiece: 'X',
-      //       board: 'A',
-      //     },
-      //   });
-      //   expect(game.state.moves).toHaveLength(2);
-      // });
-
-      // Matter of fact. J change in thought: New test to replace the above, where the behavior of the moves[] array is in-line with the given code
-      // Works. T[2.3.2] (ALT) --- Superposition maintaining turn order in the way they insist.
-      it('[T2.3.2] should change turn, AND add the move when an invalid move is made', () => {
-        // X valid
-        game.applyMove({
-          gameID: game.id,
-          playerID: player1.id,
-          move: {
-            row: 1,
-            col: 1,
-            gamePiece: 'X',
-            board: 'A',
-          },
-        });
-        expect(game.state.moves).toHaveLength(1);
-        // O invalid (super-pos). So no error. And actually increase state.moves[] array
-        expect(() => {
-          game.applyMove({
-            gameID: game.id,
-            playerID: player2.id,
-            move: {
-              row: 1,
-              col: 1,
-              gamePiece: 'O',
-              board: 'A',
-            },
-          });
-        }).not.toThrowError(BOARD_POSITION_NOT_EMPTY_MESSAGE);
-        expect(game.state.publiclyVisible.A[1][1]).toBe(true);
-        expect(game.state.moves).toHaveLength(2);
-
-        // X valid
-        game.applyMove({
-          gameID: game.id,
-          playerID: player1.id,
-          move: {
-            row: 1,
-            col: 2,
-            gamePiece: 'X',
-            board: 'A',
-          },
-        });
-        expect(game.state.moves).toHaveLength(3);
-      }); */
-
-        // ----------------------------------------------------------------
-
         // AAAAAAAAAAAAAAAAAAAAAAAAAA ADD QUANTUM STUFF HERE
-        test('should not allow moves on a board that has been won', () => {
+        it('should not allow moves on a board that has been won', () => {
           // X and O will both go for a Column completion on board A. But player O should be stopped
           makeMove(player1, 'A', 0, 0); // X - mC 1
           makeMove(player2, 'A', 0, 2); // O - mC 2
@@ -730,7 +613,7 @@ describe('QuantumTicTacToeGame', () => {
           // @ts-expect-error - private property
           expect(game._games.A._board[0][1]).toBe('X');
           expect(game.state.moves).toHaveLength(3);
-          makeMove(player2, 'A', 0, 1); // O on X's most recent spot
+          makeMove(player2, 'A', 0, 1); // O on X's most recent spot -- collision
           // @ts-expect-error - private property
           expect(game._games.A._board[0][1]).toBe('X'); // The board should STILL contain X
           expect(game.state.moves).toHaveLength(4);
@@ -743,6 +626,55 @@ describe('QuantumTicTacToeGame', () => {
           // @ts-expect-error - private property
           expect(game._games.A._board[0][0]).toBe('X');
           expect(game.state.moves).toHaveLength(2);
+          // @ts-expect-error - private property
+          expect(game._games.A.state.moves).toHaveLength(1);
+        });
+
+        // J add new test:  (Yeah. this addition failed the mutation tests. fuck it bro)
+        test('pieces should be revealed on a tied board', () => {
+          // X and O will both go for a Column completion on board A. But player O should be stopped
+          makeMove(player1, 'A', 1, 1); // X - mC 1
+          makeMove(player2, 'A', 0, 1); // O - mC 2
+          makeMove(player1, 'A', 0, 2); // X - mC 3
+          makeMove(player2, 'A', 0, 0); // O - mC 4
+          makeMove(player1, 'A', 1, 0); // X - mC 5
+          makeMove(player2, 'A', 2, 0); // O - mC 6
+          expect(game.state.publiclyVisible.A[0][0]).toBe(false);
+          makeMove(player1, 'A', 0, 1); // X - mC 7 -- collision
+          expect(game.state.publiclyVisible.A[0][1]).toBe(true);
+          // @ts-expect-error - private property
+          expect(game._games.A._board[0][1]).toBe('O');
+          // @ts-expect-error - private property
+          expect(game._games.A.state.moves).toHaveLength(6); // collided move should not be in the subgame's state
+          makeMove(player2, 'A', 1, 2); // O - mC 8
+          makeMove(player1, 'A', 2, 2); // X - mC 9
+          // Board should NOT be stopped at this point
+          // @ts-expect-error - private property
+          expect(game._games.A.state.status).not.toBe('OVER');
+
+          makeMove(player2, 'A', 2, 1); // O - mC 10 -- game ending move
+          // @ts-expect-error - private property
+          expect(game._moveCount).toBe(10);
+          expect(game.state.moves).toHaveLength(10); // These two should match
+          // Board SHOULD be stopped by this point:
+          // @ts-expect-error - private property
+          expect(game._games.A.state.status).toBe('OVER');
+          // Game should be a tie, so neither player should have points. Winner should be undefined, and it should be over
+          expect(game.state.xScore).toBe(0);
+          expect(game.state.oScore).toBe(0);
+          // @ts-expect-error - private property
+          expect(game._games.A.state.winner).toBeUndefined();
+          // @ts-expect-error - private property
+          expect(game._games.A.state.status).toBe('OVER');
+
+          // BUT!! Because the board is not WON, players should be allowed to collide in order to reveal pieces again
+          // So an error should NOT be thrown
+          expect(() => makeMove(player1, 'A', 1, 2)).not.toThrowError(INVALID_MOVE_MESSAGE);
+          // Oh ! did not know that this carries out said function ! ok good to know,,,
+          expect(game.state.moves).toHaveLength(11);
+          expect(game.state.publiclyVisible.A[1][2]).toBe(true);
+          // @ts-expect-error - private property
+          expect(game._games.A._board[1][2]).toBe('O');
         });
       }); // end of the PubliclyVisisble describe block
     });

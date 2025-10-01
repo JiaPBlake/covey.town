@@ -87,7 +87,7 @@ All failing tests:
  (none)
 
 
-Tests passed!  (Run 5) -- 63.0 / 90 (really, it's 4/5)
+Tests passed!  (Run 5) -- 63.0 / 90 (really, it's 4/5  and I get another one ~8:30 and another one past midnight!)
 
 Scores based on our tests:
  - QuantumTicTacToeGame: constructor: 1 / 1
@@ -100,12 +100,11 @@ Scores based on our tests:
 Mutation testing score (for your tests on QuantumTicTacToeGame):
  - One or more of your tests failed when run against our reference solution, so mutation testing was not performed.
 
-
 All failing tests:
  (none)
 
 
- Tests passed!  (Run 6) -- 66 / 90 ANDDD MIDNIGHT JUST PASSED SO I CAN FUCK AROUND WITH MY TEST SUITE  2 !!! MORE TIMES 
+ Tests passed!  (Run 6) -- 66 / 90  (3/5) ANDDD MIDNIGHT JUST PASSED SO I CAN MESS AROUND WITH MY TEST SUITE  2 !!! MORE TIMES 
 
 Scores based on our tests:
  - QuantumTicTacToeGame: constructor: 1 / 1

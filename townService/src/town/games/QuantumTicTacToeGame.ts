@@ -203,6 +203,8 @@ export default class QuantumTicTacToeGame extends Game<
     const games = [gameA, gameB, gameC]; // Create an array of the games so that I can iterate over them
     for (const game of games) {
       game.state.status = 'OVER';
+      game.state.x = undefined;
+      game.state.o = undefined;
       // Not gonna touch player X or O (so, any part of subgame.state) bc I fear it will inadvertently mess things up lol.
       // Nor will I declare a subgame winner ^ for the same reason. Don't want it to overwrite what may already be there
     }
@@ -553,6 +555,7 @@ export default class QuantumTicTacToeGame extends Game<
     }
     // highkey forgot it's possible to get a Tie in this game. So here's support for that lol
     let gameWinner;
+    // strictly greater  vs strictly less.  if they are at all equal (including 0), it's a tie
     if (this._xScore > this._oScore) {
       gameWinner = this.state.x;
     } else if (this._xScore < this._oScore) {
